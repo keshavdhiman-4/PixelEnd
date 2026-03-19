@@ -1,5 +1,5 @@
 import React from "react";
-import Image from "/Users/dell9/WebDev/PixelEnd/my-app/Frontend/src/Components/Image/Image";
+import Image from "../Image/Image";
 import './ImageGrid.css';
 import { imageData } from "../../data/imageData";
 import { useNavigate } from "react-router-dom";
