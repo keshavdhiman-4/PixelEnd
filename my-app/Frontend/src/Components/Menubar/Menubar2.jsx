@@ -16,7 +16,7 @@ const Menubar2 = () => {
     { name: "Wildlife", path: "/wildlife" },
     { name: "Night Sky", path: "/nightsky" },
     { name: "Flowers", path: "/flowers" },
-    { name: "Moutains", path: "/mountains" },
+    { name: "Mountains", path: "/mountains" },
     { name: "Clouds", path: "/clouds" },
   ];
 

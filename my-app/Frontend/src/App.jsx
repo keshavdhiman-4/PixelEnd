@@ -36,6 +36,7 @@ import Dashboard from './Components/Dashboard/Dashboard';
 import BuyerDashboard from './Components/BuyerDashboard/BuyerDashboard';
 import Pay from './Components/Pay/Pay';
 import UploadImage from './Components/UploadImage/UploadImage';
+import PhotographyCategory from './Pages/PhotographyCategory';
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -58,6 +59,16 @@ const AppContent = () => {
         <Route path="/" element={<HomePage />} />
         <Route path="/skyscapes" element={<Skyscapes />} />
         <Route path="/photography" element={<Photography />} />
+        <Route path="/beauty" element={<PhotographyCategory categoryKey="beauty" />} />
+        <Route path="/architecture" element={<PhotographyCategory categoryKey="architecture" />} />
+        <Route path="/nature" element={<PhotographyCategory categoryKey="nature" />} />
+        <Route path="/landscapes" element={<PhotographyCategory categoryKey="landscapes" />} />
+        <Route path="/macro" element={<PhotographyCategory categoryKey="macro" />} />
+        <Route path="/wildlife" element={<PhotographyCategory categoryKey="wildlife" />} />
+        <Route path="/nightsky" element={<PhotographyCategory categoryKey="nightsky" />} />
+        <Route path="/flowers" element={<PhotographyCategory categoryKey="flowers" />} />
+        <Route path="/mountains" element={<PhotographyCategory categoryKey="mountains" />} />
+        <Route path="/clouds" element={<PhotographyCategory categoryKey="clouds" />} />
         <Route path="/fantasy" element={<Fantasy />} />
         <Route path="/anime" element={<Anime />} />
         <Route path="/ai-art" element={<AIArt />} />

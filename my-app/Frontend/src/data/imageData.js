@@ -166,6 +166,31 @@ export const imageData = [
     { id: 165, src: "/assets/image14-9.jpg", title: "Nature's Symphony", author: "Jin Kong", groupId: 14  },
     { id: 166, src: "/assets/image14-10.jpg", title: "Texture Art", author: "Maria Orlova", groupId: 14  },
     { id: 167, src: "/assets/image14-11.jpg", title: "Sunset Silhouettes", author: "Koel Hans", groupId: 14  },
-    { id: 168, src: "/assets/image14-12.jpg", title: "Flowers in a Metal Vase", author: "Abraham Mignon", groupId: 14  }
+    { id: 168, src: "/assets/image14-12.jpg", title: "Flowers in a Metal Vase", author: "Abraham Mignon", groupId: 14  },
+    { id: 169, src: "/assets/photo-arch-1.jpg", title: "Modernist Atrium Light", author: "Elena Vance", groupId: 3 },
+    { id: 170, src: "/assets/photo-arch-2.jpg", title: "Golden Vault Geometry", author: "Marco Bellini", groupId: 3 },
+    { id: 171, src: "/assets/photo-beauty-1.jpg", title: "Obsidian Shore Sunrise", author: "Sora Takahashi", groupId: 3 },
+    { id: 172, src: "/assets/photo-beauty-2.jpg", title: "Silk & Ceramic Warmth", author: "Claire Moreau", groupId: 3 },
+    { id: 173, src: "/assets/photo-night-1.jpg", title: "Milky Way Alpine Mirror", author: "Liam O'Connor", groupId: 3 },
+    { id: 174, src: "/assets/photo-night-2.jpg", title: "Aurora Over Jagged Peaks", author: "Freya Lindqvist", groupId: 3 },
+    { id: 175, src: "/assets/photo-flower-1.jpg", title: "Morning Cherry Blossoms", author: "Hana Sato", groupId: 3 },
+    { id: 176, src: "/assets/photo-flower-2.jpg", title: "Golden Hour Lavender", author: "Julien Laurent", groupId: 3 },
+    { id: 177, src: "/assets/photo-macro-1.jpg", title: "Blue Morpho Dewdrops", author: "Nadia Patel", groupId: 3 },
+    { id: 178, src: "/assets/photo-macro-2.jpg", title: "Gossamer Morning Dew", author: "Oliver Brooks", groupId: 3 },
+    { id: 179, src: "/assets/photo-wildlife-1.jpg", title: "Snowy Owl at Dawn", author: "David Atten", groupId: 3 },
+    { id: 180, src: "/assets/photo-clouds-1.jpg", title: "Sunset Cumulus Valley", author: "Maya Lin", groupId: 3 }
   ];
+
+export const photographyCategories = {
+  beauty: [171, 172, 175, 176, 13, 14, 30, 34],
+  architecture: [169, 170, 31, 27],
+  nature: [26, 29, 25, 16, 178, 175, 31, 33],
+  landscapes: [31, 32, 34, 27, 180, 176, 16, 26],
+  macro: [177, 178, 25, 29, 30, 175, 171, 36],
+  wildlife: [179, 33, 35, 36],
+  nightsky: [173, 174, 28, 34],
+  flowers: [175, 176, 30, 29],
+  mountains: [31, 32, 34, 27, 174, 173, 180, 28],
+  clouds: [180, 13, 14, 15, 16, 28, 32, 34],
+};
   
