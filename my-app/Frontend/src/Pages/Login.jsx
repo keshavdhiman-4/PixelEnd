@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./Login.css";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +9,7 @@ const Login = () => {
   const navigate = useNavigate(); 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
 
   const handleChange = (e) => {
@@ -18,6 +19,10 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
+
+    setIsLoading(true);
+    setError("");
 
     try {
       const response = await axios.post(apiUrl("/api/auth/login"), {
@@ -29,6 +34,8 @@ const Login = () => {
     } catch (err) {
       console.error(err.response?.data);
       setError(err.response?.data?.message || "Login failed. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -45,6 +52,7 @@ const Login = () => {
               placeholder="Email"
               value={form.email}
               onChange={handleChange}
+              disabled={isLoading}
               required
               className="login-input"
             />
@@ -54,11 +62,21 @@ const Login = () => {
               placeholder="Password"
               value={form.password}
               onChange={handleChange}
+              disabled={isLoading}
               required
               className="login-input"
             />
             {error && <p className="login-error">{error}</p>}
-            <button type="submit" className="login-button">Log In</button>
+            <button type="submit" className="login-button" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <span className="btn-spinner" aria-hidden="true" />
+                  Logging in...
+                </>
+              ) : (
+                "Log In"
+              )}
+            </button>
           </form>
           <p className="signup-link">
             Don't have an account? <span onClick={() => navigate("/register")}>Sign up</span>

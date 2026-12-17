@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -14,6 +14,7 @@ const Register = () => {
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -23,6 +24,7 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
 
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
@@ -30,22 +32,27 @@ const Register = () => {
     }
 
     if (form.name && form.email && form.password) {
+      setIsLoading(true);
+      setError("");
+      setSuccess("");
       try {
         const response = await axios.post(apiUrl("/api/auth/register"), {
           name: form.name,
           email: form.email,
           password: form.password
         });
-        setSuccess(response.data.message); // Success message from backend
+        setSuccess(response.data.message);
         setForm({
           name: "",
           email: "",
           password: "",
           confirmPassword: ""
         });
-        setTimeout(() => navigate("/login"), 2000); // Redirect to login after success
+        setTimeout(() => navigate("/login"), 2000);
       } catch (err) {
         setError(err.response?.data?.message || "Registration failed. Please try again.");
+      } finally {
+        setIsLoading(false);
       }
     } else {
       setError("Please fill in all fields.");
@@ -65,6 +72,7 @@ const Register = () => {
                 placeholder="Full Name"
                 value={form.name}
                 onChange={handleChange}
+                disabled={isLoading}
                 required
                 className="login-input"
               />
@@ -74,6 +82,7 @@ const Register = () => {
                 placeholder="Email"
                 value={form.email}
                 onChange={handleChange}
+                disabled={isLoading}
                 required
                 className="login-input"
               />
@@ -83,6 +92,7 @@ const Register = () => {
                 placeholder="Password"
                 value={form.password}
                 onChange={handleChange}
+                disabled={isLoading}
                 required
                 className="login-input"
               />
@@ -92,12 +102,22 @@ const Register = () => {
                 placeholder="Confirm Password"
                 value={form.confirmPassword}
                 onChange={handleChange}
+                disabled={isLoading}
                 required
                 className="login-input"
               />
               {error && <p className="login-error">{error}</p>}
               {success && <p className="login-success">{success}</p>}
-              <button type="submit" className="login-button">Register</button>
+              <button type="submit" className="login-button" disabled={isLoading}>
+                {isLoading ? (
+                  <>
+                    <span className="btn-spinner" aria-hidden="true" />
+                    Creating account...
+                  </>
+                ) : (
+                  "Register"
+                )}
+              </button>
             </form>
             <p className="signup-link">
               Already have an account? <span onClick={() => navigate("/login")}>Log in</span>
