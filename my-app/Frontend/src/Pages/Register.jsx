@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./Login.css";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { apiUrl } from "../api/client";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ const Register = () => {
 
     if (form.name && form.email && form.password) {
       try {
-        const response = await axios.post("http://localhost:5000/api/auth/register", {
+        const response = await axios.post(apiUrl("/api/auth/register"), {
           name: form.name,
           email: form.email,
           password: form.password

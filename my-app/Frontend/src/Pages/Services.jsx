@@ -39,9 +39,8 @@ const Services = () => {
       <h1 className="services-heading">Our Services</h1>
       <div className="services-grid">
         {services.map((service) => (
-          <Link to={service.link}>
+          <Link key={service.id} to={service.link}>
           <motion.div
-            key={service.id}
             className="service-card"
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}

@@ -42,7 +42,7 @@ export default function Navbar(){
                 </div>
                 <div className="menu">
                     <input type="checkbox" id="check"/>
-                    <label for="check" class="chkbtn">
+                    <label htmlFor="check" className="chkbtn">
                         <MenuIcon sx={{ fontSize: 35 }}/>
                     </label>
                     <ul> 

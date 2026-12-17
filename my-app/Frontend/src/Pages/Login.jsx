@@ -3,6 +3,7 @@ import "./Login.css";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { apiUrl } from "../api/client";
 
 const Login = () => {
   const navigate = useNavigate(); 
@@ -19,14 +20,12 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post("http://localhost:5000/api/auth/login", {
+      const response = await axios.post(apiUrl("/api/auth/login"), {
         email: form.email,
         password: form.password
       });
-      console.log(response.data);
-      localStorage.setItem("token", response.data.token);
-      navigate("/userhome");  // Navigate to the user home page
-      window.location.reload(); // Force a refresh to update the UI with the correct username
+      login(response.data.token);
+      navigate("/userhome");
     } catch (err) {
       console.error(err.response?.data);
       setError(err.response?.data?.message || "Login failed. Please try again.");

@@ -1,17 +1,17 @@
-// models/Creation.js
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const creationSchema = new mongoose.Schema(
   {
-    title: { type: String, required: true },
-  description: { type: String },
-  imageUrl: { type: String, required: true },
-  price: { type: Number, required: true },
-    artistId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    title: { type: String, required: true, trim: true },
+    description: { type: String, default: "" },
+    imageUrl: { type: String, required: true },
+    imageType: { type: String, enum: ["art", "photo"], default: "art" },
+    category: { type: String, default: "" },
+    authorName: { type: String, default: "PixelEnd Artist" },
+    price: { type: Number, default: 10 },
+    artistId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }
 );
 
-export default mongoose.models.Creation
-  ? mongoose.models.Creation
-  : mongoose.model('Creation', creationSchema);
+export default mongoose.models.Creation || mongoose.model("Creation", creationSchema);

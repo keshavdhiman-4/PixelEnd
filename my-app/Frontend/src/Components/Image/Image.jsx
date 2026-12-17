@@ -8,133 +8,129 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import axios from "axios";
+import { apiUrl } from "../../api/client";
 
-const Image = ({ image, title, author, onClick, path, imageID }) => {
+const Image = ({ image, title, author, onClick, imageID }) => {
   const navigate = useNavigate();
-  const { isLoggedIn, user } = useAuth(); // Assuming the user context gives current user data
+  const { isLoggedIn, token } = useAuth();
   const [isLiked, setIsLiked] = useState(false);
   const [isAddedToCart, setIsAddedToCart] = useState(false);
   const [comments, setComments] = useState([]);
 
-  // Fetch initial data (like, cart, comments) when the component is mounted
   useEffect(() => {
-    if (!isLoggedIn) return;
+    if (!imageID) return;
 
-    const fetchData = async () => {
-      try {
-        // Fetch like status
-        const likeRes = await axios.get(`/api/like/${imageID}`, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
-        setIsLiked(likeRes.data.liked);
+    let cancelled = false;
 
-        // Fetch cart status
-        const cartRes = await axios.get(`/api/cart/${imageID}`, {
-          headers: { Authorization: `Bearer ${user.token}` }
-        });
-        setIsAddedToCart(cartRes.data.added);
+    axios
+      .get(apiUrl(`/api/comment/${imageID}`))
+      .then((res) => {
+        if (!cancelled) setComments(res.data || []);
+      })
+      .catch((err) => console.error("Error loading comments:", err));
 
-        // Fetch comments for this image
-        const commentRes = await axios.get(`/api/comment/${imageID}`);
-        setComments(commentRes.data);
-      } catch (err) {
+    const activeToken = token || localStorage.getItem("token");
+    if (!isLoggedIn || !activeToken) {
+      setIsLiked(false);
+      setIsAddedToCart(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const headers = { Authorization: `Bearer ${activeToken}` };
+
+    Promise.all([
+      axios.get(apiUrl(`/api/like/${imageID}`), { headers }),
+      axios.get(apiUrl(`/api/cart/${imageID}`), { headers }),
+    ])
+      .then(([likeRes, cartRes]) => {
+        if (!cancelled) {
+          setIsLiked(Boolean(likeRes.data?.liked));
+          setIsAddedToCart(Boolean(cartRes.data?.added));
+        }
+      })
+      .catch((err) => {
         console.error("Error loading initial data:", err);
-      }
-    };
-
-    fetchData();
-  }, [isLoggedIn, user, imageID]); // Depend on login state, user, and imageID
-
-  // Toggle like/unlike when the like icon is clicked
-  const handleLike = async (e) => {
-    e.stopPropagation(); // Prevent triggering parent click events
-  
-    if (!isLoggedIn) {
-      navigate("/login");
-      return;
-    }
-  
-    const token = localStorage.getItem("token");
-    if (!token) {
-      alert("Authentication error. Please log in again.");
-      navigate("/login");
-      return;
-    }
-  
-    try {
-      // Toggle the like state optimistically
-      const newLikeState = !isLiked;
-      setIsLiked(newLikeState);
-  
-      // Send the request to the backend to update the user's likeCount
-      const response = await fetch("http://localhost:5000/api/user/like", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({}),
       });
-  
-      if (!response.ok) {
-        throw new Error("Failed to update like count");
-      }
-  
-      const data = await response.json();
-      console.log("Like update response:", data);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoggedIn, token, imageID]);
+
+  const handleLike = async (e) => {
+    e.stopPropagation();
+
+    const activeToken = token || localStorage.getItem("token");
+    if (!isLoggedIn || !activeToken) {
+      navigate("/login");
+      return;
+    }
+
+    const previousState = isLiked;
+    setIsLiked(!previousState);
+
+    try {
+      const response = await axios.post(
+        apiUrl("/api/like"),
+        { imageId: imageID },
+        { headers: { Authorization: `Bearer ${activeToken}` } }
+      );
+      setIsLiked(Boolean(response.data?.liked));
     } catch (err) {
       console.error("Error updating like:", err);
-
-      setIsLiked(!isLiked);
-  
-      alert("An error occurred while updating the like count. Please try again.");
+      setIsLiked(previousState);
+      alert("An error occurred while updating the like. Please try again.");
     }
   };
-  
-  
-  
-  // Open a prompt to add a comment
+
   const handleComment = async (e) => {
     e.stopPropagation();
-    if (!isLoggedIn) {
+
+    const activeToken = token || localStorage.getItem("token");
+    if (!isLoggedIn || !activeToken) {
       navigate("/login");
       return;
     }
 
     const comment = prompt("Add your comment:");
-    if (!comment) return;
+    if (!comment || !comment.trim()) return;
 
     try {
       const { data } = await axios.post(
-        "/api/comment",
-        { imageId: imageID, comment },
-        { headers: { Authorization: `Bearer ${user.token}` } }
+        apiUrl("/api/comment"),
+        { imageId: imageID, comment: comment.trim() },
+        { headers: { Authorization: `Bearer ${activeToken}` } }
       );
-      setComments((prevComments) => [...prevComments, data]);
+      setComments((prevComments) => [data, ...prevComments]);
     } catch (err) {
       console.error("Error saving comment:", err);
     }
   };
 
-  // Toggle cart add/remove when cart icon is clicked
   const handleAddToCart = async (e) => {
     e.stopPropagation();
-    if (!isLoggedIn) {
+
+    const activeToken = token || localStorage.getItem("token");
+    if (!isLoggedIn || !activeToken) {
       navigate("/login");
       return;
     }
 
+    const previousState = isAddedToCart;
+    setIsAddedToCart(!previousState);
+
     try {
-      const newCartState = !isAddedToCart;
-      setIsAddedToCart(newCartState);
-      await axios.post(
-        "/api/cart",
+      const { data } = await axios.post(
+        apiUrl("/api/cart"),
         { imageId: imageID },
-        { headers: { Authorization: `Bearer ${user.token}` } }
+        { headers: { Authorization: `Bearer ${activeToken}` } }
       );
+      setIsAddedToCart(Boolean(data?.added));
     } catch (err) {
       console.error("Error updating cart:", err);
-      setIsAddedToCart(!isAddedToCart); // Revert to previous state in case of error
+      setIsAddedToCart(previousState);
     }
   };
 
@@ -144,7 +140,7 @@ const Image = ({ image, title, author, onClick, path, imageID }) => {
       <div className="overlay">
         <div className="text">
           <h3>{title}</h3>
-          <p>By {author}</p> 
+          <p>By {author}</p>
         </div>
         <div className="icons">
           <p onClick={handleLike}>
@@ -166,11 +162,10 @@ const Image = ({ image, title, author, onClick, path, imageID }) => {
           </p>
         </div>
       </div>
-      {/* Render comments below the image */}
       {comments.length > 0 && (
         <div className="comments">
           {comments.map((comment, index) => (
-            <div key={index} className="comment">
+            <div key={comment._id || index} className="comment">
               <small>{comment.comment}</small>
             </div>
           ))}

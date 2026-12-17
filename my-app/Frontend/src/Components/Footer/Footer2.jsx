@@ -24,12 +24,12 @@ const Footer2 = () => {
       </div>
   
       <div className="links">
-        <a><Link to="/about"></Link></a>
-        <a href="/developers"></a>
-        <a href="/contact"></a>
-        <a href="/careers"></a>
-        <a href="/privacy"> </a>
-        <a href="/help"></a>
+        <Link to="/about"></Link>
+        <Link to="/developers"></Link>
+        <Link to="/contact"></Link>
+        <Link to="/careers"></Link>
+        <Link to="/privacy"></Link>
+        <Link to="/help"></Link>
       </div>
   
       <div className="button-section">

@@ -1,34 +1,44 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
-    {
-        name: { type: String, required: true },
-        email: { type: String, required: true, unique: true, match: [/^\S+@\S+\.\S+$/, "Please enter a valid email"] },
-        password: { type: String, required: true },
-        boughtCreations: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Creation' }],
-        boughtCreationsCount: {
-            type: Number,
-            default: 0, // Keeps track of the number of creations bought
-          },
-        wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Creation' }],
-        wishlistCount: {
-            type: Number,
-            default: 0, // Keeps track of the number of creations added to the wishlist
-          },
-        like: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Creation' }],
-        likeCount:  {
-            type: Number,
-            default: 0, // Keeps track of the number of creations added to the likes
-          },
-          uploadCount:  {
-            type: Number,
-            default: 0, // Keeps track of the number of creations added to the likes
-          },
-        profilePicture: { type: String, default: 'https://i.pinimg.com/736x/dc/9c/61/dc9c614e3007080a5aff36aebb949474.jpg' }, // Default picture
+  {
+    name: { type: String, required: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      match: [/^\S+@\S+\.\S+$/, "Please enter a valid email"],
     },
-    { timestamps: true }
+    password: { type: String, required: true },
+    boughtCreations: [{ type: String }],
+    boughtCreationsCount: {
+      type: Number,
+      default: 0,
+    },
+    wishlist: [{ type: String }],
+    wishlistCount: {
+      type: Number,
+      default: 0,
+    },
+    like: [{ type: String }],
+    likeCount: {
+      type: Number,
+      default: 0,
+    },
+    uploadCount: {
+      type: Number,
+      default: 0,
+    },
+    profilePicture: {
+      type: String,
+      default: "/assets/default-user.png",
+    },
+  },
+  { timestamps: true }
 );
 
 const User = mongoose.models.User || mongoose.model("User", userSchema);
 
-export default User; 
+export default User;

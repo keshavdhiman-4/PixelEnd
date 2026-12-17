@@ -10,7 +10,7 @@
   
   /* Profile Section */
   .profile-section {
-    background: url('C:\Users\dell9\WebDev\PixelEnd\my-app\Frontend\public\assets\Pixelend4.png') no-repeat center center/cover; 
+    background: url('/assets/Pixelend4.png') no-repeat center center/cover; 
     text-align: center;
     position: relative;
     height: 300px; 

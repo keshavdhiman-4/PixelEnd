@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./UploadImage.css";
 import axios from "axios";
 import { useAuth } from "../../context/AuthContext";
+import { apiUrl } from "../../api/client";
 
 const UploadImage = () => {
   const [imageType, setImageType] = useState("art");
@@ -11,7 +12,7 @@ const UploadImage = () => {
   const [description, setDescription] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const navigate = useNavigate();
-  const { isLoggedIn, user } = useAuth();
+  const { token } = useAuth();
 
   // const { id: userId } = useParams(); // Extract user ID from URL
 
@@ -43,14 +44,14 @@ const UploadImage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const token = user?.token || localStorage.getItem("token");
+    const activeToken = token || localStorage.getItem("token");
   
     if (!imageFile || !category) {
       alert("Please fill all fields and upload an image.");
       return;
     }
   
-    if (!token) {
+    if (!activeToken) {
       console.error("No auth token found");
       alert("You must be logged in to upload an image.");
       navigate("/login");
@@ -67,11 +68,11 @@ const UploadImage = () => {
   
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/user/upload",
+        apiUrl("/api/user/upload"),
         formData,
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${activeToken}`,
           },
         }
       );

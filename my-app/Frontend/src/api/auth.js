@@ -1,10 +1,9 @@
 // src/api/auth.js
 import axios from "axios";
-
-const BASE = process.env.REACT_APP_API_URL;
+import { apiUrl } from "./client";
 
 export const register = (name, email, password) =>
-  axios.post(`${BASE}/auth/register`, { name, email, password });
+  axios.post(apiUrl("/api/auth/register"), { name, email, password });
 
-export const login = (username, password) =>
-  axios.post(`${BASE}/auth/login`, { username, password });
+export const login = (email, password) =>
+  axios.post(apiUrl("/api/auth/login"), { email, password });

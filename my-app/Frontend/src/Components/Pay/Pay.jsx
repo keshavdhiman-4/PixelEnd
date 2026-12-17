@@ -23,9 +23,14 @@ const Pay = () => {
     if (timeLeft === 0) {
       clearTimeout(timer);
       setPaymentSuccessful(true);
+      localStorage.setItem("paymentSuccess", "true");
 
       // Redirect back to BuyerDashboard after a delay
-      setTimeout(() => navigate(`/buyer-dashboard/${id}`), 3000);
+      const redirectTimer = setTimeout(
+        () => navigate(`/buyer-dashboard/${id}?success=true`),
+        2000
+      );
+      return () => clearTimeout(redirectTimer);
     }
 
     // Cleanup timeout on component unmount or when dependencies change

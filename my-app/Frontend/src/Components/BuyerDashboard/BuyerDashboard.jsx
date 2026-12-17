@@ -2,20 +2,21 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import "./BuyerDashboard.css";
 import axios from "axios";
+import { apiUrl } from "../../api/client";
+import { imageData } from "../../data/imageData";
 
 const BuyerDashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { id } = useParams(); // Retrieve the image ID from the URL
-  const token = localStorage.getItem("token");  // const { src } = location.state || {}; // Retrieve the src
+  const { id } = useParams();
+  const token = localStorage.getItem("token");
 
   const [selectedFormat, setSelectedFormat] = useState("JPEG");
   const [selectedQuality, setSelectedQuality] = useState("Standard");
-  const [price, setPrice] = useState(10); // Initial price for default options
+  const [price, setPrice] = useState(10);
   const [isPaymentSuccessful, setIsPaymentSuccessful] = useState(false);
 
-  // Example image URL; replace this with your dynamic logic for image URLs
-  const imageURL = `/assets/images/sample-${id}.${selectedFormat.toLowerCase()}`;
+  const staticImage = imageData.find((img) => String(img.id) === String(id));
 
   const formatOptions = [
     { label: "JPEG", price: 10 },
@@ -33,6 +34,7 @@ const BuyerDashboard = () => {
     const queryParams = new URLSearchParams(location.search);
     if (queryParams.get("success") === "true") {
       setIsPaymentSuccessful(true);
+      localStorage.removeItem("paymentSuccess");
     } else {
       const isPaymentDone = localStorage.getItem("paymentSuccess") === "true";
       if (isPaymentDone) {
@@ -41,7 +43,6 @@ const BuyerDashboard = () => {
       }
     }
   }, [location.search]);
-  
 
   const handleFormatChange = (format) => {
     const selected = formatOptions.find((f) => f.label === format);
@@ -56,41 +57,56 @@ const BuyerDashboard = () => {
   };
 
   const handlePayment = () => {
-    localStorage.setItem("paymentSuccess", "true");
     navigate(`/pay/${id}`);
   };
-  
-  useEffect(() => {
-    const isPaymentDone = localStorage.getItem("paymentSuccess") === "true";
-    if (isPaymentDone) {
-      setIsPaymentSuccessful(true);
-      localStorage.removeItem("paymentSuccess"); // Clear after use
+
+  const handleBuy = async () => {
+    if (!token) return;
+    try {
+      await axios.post(
+        apiUrl("/api/user/buy"),
+        { imageId: id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+    } catch (error) {
+      console.error("Error processing purchase:", error.response ? error.response.data : error.message);
     }
-  }, []);
+  };
 
   const handleDownload = async () => {
     if (!isPaymentSuccessful) {
       alert("Please complete the payment to download the image.");
       return;
     }
-  
+
     try {
-      const response = await fetch(
-        `/api/download/${id}?format=${selectedFormat.toLowerCase()}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
+      let blob;
+      if (staticImage?.src) {
+        const response = await fetch(staticImage.src);
+        if (!response.ok) {
+          throw new Error(`Asset fetch failed with status ${response.status}`);
         }
-      );
-  
-      if (!response.ok) {
-        throw new Error(`Download failed with status ${response.status}`);
+        blob = await response.blob();
+      } else {
+        const response = await fetch(
+          apiUrl(`/api/download/${id}?format=${selectedFormat.toLowerCase()}`),
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          }
+        );
+        if (!response.ok) {
+          throw new Error(`Download failed with status ${response.status}`);
+        }
+        blob = await response.blob();
       }
-  
-      const blob = await response.blob();
+
       const url = window.URL.createObjectURL(blob);
-  
       const link = document.createElement("a");
       link.href = url;
       link.download = `image-${id}.${selectedFormat.toLowerCase()}`;
@@ -98,36 +114,14 @@ const BuyerDashboard = () => {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-  
-      // Record the purchase after successful download
+
       await handleBuy();
-  
-      // Redirect to showcase page
       navigate(`/showcase/${id}`);
     } catch (error) {
       console.error("Error downloading the image:", error);
       alert("An error occurred while downloading. Please try again.");
     }
   };
-  
-  const handleBuy = async () => {
-    try {
-      const response = await axios.post(
-        "http://localhost:5000/api/user/buy",
-        {},  // Empty body, or add purchase details if necessary
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,  // Pass token in Authorization header
-          },
-        }
-      );
-  
-      console.log(response.data);
-    } catch (error) {
-      console.error("Error processing purchase:", error.response ? error.response.data : error.message);
-    }
-  };
-  
 
   return (
     <div className="parent">
@@ -182,7 +176,7 @@ const BuyerDashboard = () => {
 
         <div className="actions2">
           <button onClick={handlePayment} disabled={isPaymentSuccessful}>
-          {isPaymentSuccessful ? "Payment Completed" : "Pay Now"}
+            {isPaymentSuccessful ? "Payment Completed" : "Pay Now"}
           </button>
           <button onClick={handleDownload}>Download</button>
         </div>

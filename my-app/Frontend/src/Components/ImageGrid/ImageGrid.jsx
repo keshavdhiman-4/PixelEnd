@@ -15,7 +15,7 @@ const ImageGrid = ({ userLoggedIn }) => {
   return (
     <div className="grid">
       {images.map((image) => (
-        <Image key={image.id} image={image.src} path={image.path} title={image.title} author={image.author} isLoggedIn={userLoggedIn} onClick={() => handleClick(image.id)}/>
+        <Image key={image.id} imageID={image.id} image={image.src} path={image.path} title={image.title} author={image.author} isLoggedIn={userLoggedIn} onClick={() => handleClick(image.id)}/>
       ))}
     </div>
   );

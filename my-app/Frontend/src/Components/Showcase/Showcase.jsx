@@ -2,35 +2,79 @@ import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { imageData } from "../../data/imageData";
 import "./Showcase.css";
+import { useAuth } from "../../context/AuthContext";
+import { apiUrl } from "../../api/client";
 
-const Showcase = () => { 
+const Showcase = () => {
   const { id } = useParams();
-  console.log('ID from URL:', id, typeof id);
-
   const navigate = useNavigate();
-  const image = imageData.find((img) => img.id === parseInt(id));
-  console.log('Image from Data:', image); // Log the found image data
+  const { isLoggedIn, token } = useAuth();
 
-
-  // const { src } = location.state || {};
-
-  if (!image) {
-    console.error(`Image with ID ${id} not found`);
-    return <p>Image not found</p>;
-  }
-  
+  const staticImage = imageData.find((img) => String(img.id) === String(id));
+  const [remoteImage, setRemoteImage] = useState(null);
+  const [loadingRemote, setLoadingRemote] = useState(!staticImage);
 
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [scale, setScale] = useState(1);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [addedToWishlist, setAddedToWishlist] = useState(false); // State to track if the image is added to wishlist
+  const [addedToWishlist, setAddedToWishlist] = useState(false);
   const imageRef = useRef(null);
 
   useEffect(() => {
-    // Check login status
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token);
-  }, []);
+    if (staticImage) {
+      setLoadingRemote(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingRemote(true);
+    fetch(apiUrl(`/api/creations/${id}`))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          setRemoteImage({
+            id: data._id,
+            src: data.imageUrl,
+            title: data.title,
+            author: data.authorName || "PixelEnd Artist",
+            groupId: null,
+          });
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingRemote(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, staticImage]);
+
+  useEffect(() => {
+    const activeToken = token || localStorage.getItem("token");
+    if (!isLoggedIn || !activeToken || !id) return;
+
+    fetch(apiUrl(`/api/user/wishlist/${id}`), {
+      headers: { Authorization: `Bearer ${activeToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.wishlisted === "boolean") {
+          setAddedToWishlist(data.wishlisted);
+        }
+      })
+      .catch(() => {});
+  }, [id, isLoggedIn, token]);
+
+  const image = staticImage || remoteImage;
+
+  if (loadingRemote) {
+    return <p>Loading artwork...</p>;
+  }
+
+  if (!image) {
+    return <p>Image not found</p>;
+  }
 
   const handleEnterFullscreen = () => {
     setIsFullscreen(true);
@@ -53,24 +97,18 @@ const Showcase = () => {
   };
 
   const handleAddToWishlist = () => {
-    if (!isLoggedIn) {
+    const activeToken = token || localStorage.getItem("token");
+    if (!isLoggedIn || !activeToken) {
       alert("Please log in to add items to your wishlist.");
       navigate("/login");
       return;
     }
-  
-    const token = localStorage.getItem("token");
-    if (!token) {
-      alert("Authentication error. Please log in again.");
-      navigate("/login");
-      return;
-    }
-  
-    fetch("http://localhost:5000/api/user/wishlist", {
+
+    fetch(apiUrl("/api/user/wishlist"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${activeToken}`,
       },
       body: JSON.stringify({ imageId: image.id }),
     })
@@ -81,24 +119,24 @@ const Showcase = () => {
         return res.json();
       })
       .then((data) => {
-        console.log("Wishlist update response:", data);
-        setAddedToWishlist((prev) => !prev); // Toggle wishlist state
+        setAddedToWishlist(Boolean(data.wishlisted));
       })
       .catch((error) => {
         console.error("Error updating wishlist:", error);
         alert("An error occurred. Please try again.");
       });
   };
-  
 
   const handleDownload = () => {
-    if (!isLoggedIn) {
+    const activeToken = token || localStorage.getItem("token");
+    if (!isLoggedIn || !activeToken) {
       navigate("/login");
       return;
     }
 
-    // Redirect to BuyerDashboard with the image ID
-    navigate(`/buyer-dashboard/${image.id}`, { state: { imageId: image.id, src: image.src } });
+    navigate(`/buyer-dashboard/${image.id}`, {
+      state: { imageId: image.id, src: image.src },
+    });
   };
 
   return (
@@ -159,22 +197,24 @@ const Showcase = () => {
             </div>
           </div>
 
-          <div className="related-section">
-            <h3>More like this</h3>
-            <div className="related-images">
-              {imageData
-                .filter((img) => img.groupId === image.groupId && img.id !== image.id)
-                .map((img) => (
-                  <img
-                    key={img.id}
-                    src={img.src}
-                    alt={img.title}
-                    className="related-thumb"
-                    onClick={() => navigate(`/showcase/${img.id}`)} // navigate to another image
-                  />
-                ))}
+          {image.groupId && (
+            <div className="related-section">
+              <h3>More like this</h3>
+              <div className="related-images">
+                {imageData
+                  .filter((img) => img.groupId === image.groupId && img.id !== image.id)
+                  .map((img) => (
+                    <img
+                      key={img.id}
+                      src={img.src}
+                      alt={img.title}
+                      className="related-thumb"
+                      onClick={() => navigate(`/showcase/${img.id}`)}
+                    />
+                  ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {isFullscreen && (

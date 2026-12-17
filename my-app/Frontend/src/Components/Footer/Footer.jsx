@@ -27,14 +27,14 @@ const Footer = () => {
       </div>
   
       <div className="links">
-        <a><Link to="/about">About</Link></a> 
-        <a href="/developers">Developers</a>
-        <a href="/contact">Contact</a>
-        <a href="/careers">Careers</a>
+        <Link to="/about">About</Link>
+        <Link to="/developers">Developers</Link>
+        <Link to="/contact">Contact</Link>
+        <Link to="/careers">Careers</Link>
         {/* <a href="#">Core Membership</a> */}
-        <a href="/privacy">Privacy Policy</a>
+        <Link to="/privacy">Privacy Policy</Link>
         {/* <a href="#">PixelEnd Protect</a> */}
-        <a href="/help">Help Center</a>
+        <Link to="/help">Help Center</Link>
       </div>
   
       <div className="button-section">

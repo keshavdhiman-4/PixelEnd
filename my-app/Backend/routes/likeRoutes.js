@@ -1,35 +1,43 @@
-// Like Routes
 import express from "express";
 import Like from "../models/Like.js";
-import { verifyToken } from "./auth.js";
+import User from "../models/User.js";
+import { verifyToken } from "../middleware/authMiddleware.js";
 
 const likeRouter = express.Router();
 
+// POST /api/like — toggle like on/off and keep User.likeCount synced
 likeRouter.post("/", verifyToken, async (req, res) => {
-  const { imageId } = req.body;
+  const { imageId } = req.body || {};
   const userId = req.userId;
 
-  console.log("Toggle like request:", { userId, imageId });
+  if (imageId === undefined || imageId === null || imageId === "") {
+    return res.status(400).json({ message: "imageId is required" });
+  }
+
+  const targetId = String(imageId);
 
   try {
-    const { imageId } = req.body;
-    const userId = req.userId;
-
-    console.log("Toggle like request:", { userId, imageId });
-
-    // Check if the like already exists
-    const existingLike = await Like.findOne({ imageId, userId });
+    const existingLike = await Like.findOne({ imageId: targetId, userId });
+    const user = await User.findById(userId);
 
     if (existingLike) {
-      // Remove the like
       await Like.deleteOne({ _id: existingLike._id });
-      console.log("Like removed");
-      return res.status(200).json({ liked: false });
+      if (user) {
+        user.like = user.like.filter((id) => id !== targetId);
+        user.likeCount = user.like.length;
+        await user.save();
+      }
+      return res.status(200).json({ liked: false, likeCount: user?.likeCount ?? 0 });
     } else {
-      // Add a new like
-      const newLike = await Like.create({ imageId, userId });
-      console.log("New like added:", newLike);
-      return res.status(200).json({ liked: true });
+      await Like.create({ imageId: targetId, userId });
+      if (user) {
+        if (!user.like.includes(targetId)) {
+          user.like.push(targetId);
+        }
+        user.likeCount = user.like.length;
+        await user.save();
+      }
+      return res.status(200).json({ liked: true, likeCount: user?.likeCount ?? 1 });
     }
   } catch (err) {
     console.error("Error toggling like:", err);
@@ -37,14 +45,11 @@ likeRouter.post("/", verifyToken, async (req, res) => {
   }
 });
 
+// GET /api/like/:imageId — check like status for current user
 likeRouter.get("/:imageId", verifyToken, async (req, res) => {
   try {
-    const { imageId } = req.params;
-    const userId = req.userId;
-
-    console.log("Fetching like status for user:", { userId, imageId });
-
-    const existingLike = await Like.findOne({ imageId, userId });
+    const targetId = String(req.params.imageId);
+    const existingLike = await Like.findOne({ imageId: targetId, userId: req.userId });
     res.status(200).json({ liked: !!existingLike });
   } catch (err) {
     console.error("Error fetching like status:", err);
