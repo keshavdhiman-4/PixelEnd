@@ -236,7 +236,7 @@
     position: absolute;
     top: 20px; /* Adjusted to prevent gaps */
     right: -60px;
-    background: linear-gradient(135deg, black, hsl(337, 58%, 23%)), url('https://via.placeholder.com/1920x600') no-repeat center center/cover; 
+    background: linear-gradient(135deg, black, hsl(337, 58%, 23%));
     box-shadow: 0px 4px 6px rgb(0, 0, 0, 0.5);
     border-radius: 8px;
     list-style: none;
